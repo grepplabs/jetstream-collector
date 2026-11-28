@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-logr/logr"
 	"go.opentelemetry.io/collector/client"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -88,7 +89,7 @@ func benchmarkRealCacheMapping(b *testing.B, config *rest.Config, namespace stri
 		Selector: SelectorConfig{Labels: []string{"mapping-id=${header:Token}"}},
 		Value:    ValueConfig{Field: "data.tenant"},
 	}
-	resourceLookup, err := newDynamicResourceLookupForConfig(config, LoggerConfig{}, []MappingConfig{mapping})
+	resourceLookup, err := newDynamicResourceLookupForConfig(config, logr.Discard(), []MappingConfig{mapping})
 	if err != nil {
 		b.Fatal(err)
 	}

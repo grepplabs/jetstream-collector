@@ -3,19 +3,42 @@ package kubemappingprocessor
 import (
 	"fmt"
 	"strings"
+	"sync"
 
+	"github.com/go-logr/logr"
+	"github.com/go-logr/zapr"
+	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	ctrl "sigs.k8s.io/controller-runtime"
 	zlog "sigs.k8s.io/controller-runtime/pkg/log/zap"
 )
 
-func configureControllerRuntimeLogger(cfg LoggerConfig) error {
+var setGlobalLogger sync.Once
+
+func ensureGlobalControllerRuntimeLogger(collectorLogger *zap.Logger) {
+	if collectorLogger == nil {
+		return
+	}
+	setGlobalLogger.Do(func() {
+		ctrl.SetLogger(zapr.NewLogger(collectorLogger.Named("controller-runtime")))
+	})
+}
+
+// With no logger options set, the manager logs through the Collector's
+// logger for this component. With any option set, it gets its own zap
+// logger built from them, as before, but only for this instance.
+func controllerRuntimeLogger(cfg LoggerConfig, collectorLogger *zap.Logger) (logr.Logger, error) {
+	if cfg == (LoggerConfig{}) {
+		if collectorLogger == nil {
+			collectorLogger = zap.NewNop()
+		}
+		return zapr.NewLogger(collectorLogger.Named("controller-runtime")), nil
+	}
 	opts, err := controllerRuntimeLoggerOptions(cfg)
 	if err != nil {
-		return err
+		return logr.Logger{}, err
 	}
-	ctrl.SetLogger(zlog.New(opts...))
-	return nil
+	return zlog.New(opts...), nil
 }
 
 func controllerRuntimeLoggerOptions(cfg LoggerConfig) ([]zlog.Opts, error) {

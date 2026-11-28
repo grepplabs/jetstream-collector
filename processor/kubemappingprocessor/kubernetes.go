@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/go-logr/logr"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -32,7 +33,7 @@ type ResourceLookup interface {
 
 // newDynamicResourceLookup uses controller-runtime for standard in-cluster or
 // kubeconfig loading, REST discovery, and unstructured resource access.
-func newDynamicResourceLookup(kubeConfig KubeConfig, logger LoggerConfig, mappings []MappingConfig) (ResourceLookup, error) {
+func newDynamicResourceLookup(kubeConfig KubeConfig, logger logr.Logger, mappings []MappingConfig) (ResourceLookup, error) {
 	cfg, err := getRESTConfig(kubeConfig)
 	if err != nil {
 		return nil, err
@@ -61,10 +62,9 @@ func getRESTConfig(kubeConfig KubeConfig) (*rest.Config, error) {
 	return cfg, nil
 }
 
-func newDynamicResourceLookupForConfig(cfg *rest.Config, logger LoggerConfig, mappings []MappingConfig) (ResourceLookup, error) {
-	if err := configureControllerRuntimeLogger(logger); err != nil {
-		return nil, fmt.Errorf("configure controller-runtime logger: %w", err)
-	}
+// logger is used by this lookup's manager (and its cluster and runnables)
+// only; the process-global controller-runtime logger is left alone.
+func newDynamicResourceLookupForConfig(cfg *rest.Config, logger logr.Logger, mappings []MappingConfig) (ResourceLookup, error) {
 	httpClient, err := rest.HTTPClientFor(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("create Kubernetes HTTP client: %w", err)
@@ -83,6 +83,7 @@ func newDynamicResourceLookupForConfig(cfg *rest.Config, logger LoggerConfig, ma
 	}
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme: runtime.NewScheme(),
+		Logger: logger,
 		MapperProvider: func(*rest.Config, *http.Client) (meta.RESTMapper, error) {
 			return mapper, nil
 		},
@@ -230,7 +231,7 @@ func (l *resourceLookup) Start(ctx context.Context) error {
 	go func() { l.done <- l.manager.Start(managerCtx) }()
 	if !l.manager.GetCache().WaitForCacheSync(ctx) {
 		cancel()
-		return errors.New("Kubernetes cache sync failed")
+		return errors.New("kubernetes cache sync failed")
 	}
 	select {
 	case err := <-l.done:
@@ -238,7 +239,7 @@ func (l *resourceLookup) Start(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("start Kubernetes manager: %w", err)
 		}
-		return errors.New("Kubernetes manager stopped during startup")
+		return errors.New("kubernetes manager stopped during startup")
 	default:
 		return nil
 	}

@@ -2,6 +2,7 @@ package kubemappingprocessor
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor/internal/metadata"
 	"go.opentelemetry.io/collector/component"
@@ -24,7 +25,12 @@ func createBase(settings processor.Settings, cfg component.Config) (*kubeMapping
 	if len(config.Mappings) == 0 {
 		return &kubeMappingProcessor{cfg: config, logger: settings.Logger}, nil
 	}
-	lookup, err := newDynamicResourceLookup(config.KubeConfig, config.Logger, config.Mappings)
+	ensureGlobalControllerRuntimeLogger(settings.Logger)
+	logger, err := controllerRuntimeLogger(config.Logger, settings.Logger)
+	if err != nil {
+		return nil, fmt.Errorf("configure controller-runtime logger: %w", err)
+	}
+	lookup, err := newDynamicResourceLookup(config.KubeConfig, logger, config.Mappings)
 	if err != nil {
 		return nil, err
 	}

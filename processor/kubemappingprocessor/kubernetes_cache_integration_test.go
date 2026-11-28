@@ -7,8 +7,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-logr/zapr"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/client"
+	"go.uber.org/zap/zaptest"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
@@ -50,7 +52,7 @@ func TestKubernetesCacheInvalidatesMappingAfterObjectUpdate(t *testing.T) {
 	}
 	require.NoError(t, apiClient.Create(ctx, object))
 
-	lookup, err := newDynamicResourceLookupForConfig(config, LoggerConfig{}, []MappingConfig{mapping})
+	lookup, err := newDynamicResourceLookupForConfig(config, zapr.NewLogger(zaptest.NewLogger(t)), []MappingConfig{mapping})
 	require.NoError(t, err)
 	mapper := newMapper(lookup, CacheConfig{TTL: time.Minute, Capacity: 10}).(*cachedMapper)
 	configureCacheInvalidation(lookup, mapper, true)
