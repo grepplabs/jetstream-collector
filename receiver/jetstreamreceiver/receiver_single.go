@@ -16,12 +16,12 @@ import (
 	"go.uber.org/zap"
 )
 
-func (r *jetstreamReceiver) workerLoop(ctx context.Context) {
+func (r *jetstreamReceiver) workerLoop(ctx context.Context, jobs <-chan messageWorkItem) {
 	defer r.workersWG.Done()
 
 	for {
 		select {
-		case item, ok := <-r.jobs:
+		case item, ok := <-jobs:
 			if !ok {
 				return
 			}

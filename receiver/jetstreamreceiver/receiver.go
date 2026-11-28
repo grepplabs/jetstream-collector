@@ -231,24 +231,31 @@ func (r *jetstreamReceiver) Start(ctx context.Context, host component.Host) erro
 	return nil
 }
 
-func (r *jetstreamReceiver) startWorkers(ctx context.Context) {
+// startWorkers starts the single-mode workers and returns the channel they
+// read jobs from, or nil when messages are handled inline (workers <= 0).
+// Workers and the consume callback get the channel as a value: stopWorkers
+// closes it and clears r.jobs, and nothing outside Start and Shutdown (both
+// under r.mu) may touch that field.
+func (r *jetstreamReceiver) startWorkers(ctx context.Context) chan<- messageWorkItem {
 	if r.cfg.Workers <= 0 {
-		return
+		return nil
 	}
 
-	r.jobs = make(chan messageWorkItem, r.parallelism())
+	jobs := make(chan messageWorkItem, r.parallelism())
+	r.jobs = jobs
 	for i := 0; i < r.cfg.Workers; i++ {
 		r.workersWG.Add(1)
-		go r.workerLoop(ctx)
+		go r.workerLoop(ctx, jobs)
 	}
 	go r.watchWorkers(ctx)
+	return jobs
 }
 
 func (r *jetstreamReceiver) startSingleConsumer(ctx context.Context, consumer jetstream.Consumer) (jetstream.ConsumeContext, error) {
-	r.startWorkers(ctx)
+	jobs := r.startWorkers(ctx)
 
 	sub, err := consumer.Consume(func(msg jetstream.Msg) {
-		if err := r.consumeMessage(ctx, msg); err != nil && !errors.Is(err, context.Canceled) {
+		if err := r.consumeMessage(ctx, jobs, msg); err != nil && !errors.Is(err, context.Canceled) {
 			r.logger.Error("failed to handle jetstream message", zap.Error(err))
 		}
 	}, jetstream.PullMaxMessages(r.parallelism()), jetstream.ConsumeErrHandler(func(_ jetstream.ConsumeContext, err error) {
@@ -283,6 +290,9 @@ func (r *jetstreamReceiver) watchWorkers(ctx context.Context) {
 	}
 }
 
+// stopWorkers closes the jobs channel and waits for every worker to return.
+// The caller must have stopped the consume callback first (Shutdown drains
+// the subscription), so nothing sends on the closed channel.
 func (r *jetstreamReceiver) stopWorkers() {
 	if r.jobs != nil {
 		close(r.jobs)
@@ -291,14 +301,14 @@ func (r *jetstreamReceiver) stopWorkers() {
 	r.workersWG.Wait()
 }
 
-func (r *jetstreamReceiver) consumeMessage(ctx context.Context, msg jetstream.Msg) error {
+func (r *jetstreamReceiver) consumeMessage(ctx context.Context, jobs chan<- messageWorkItem, msg jetstream.Msg) error {
 	item := messageWorkItem{msg: msg, stop: func() {}}
 	if r.cfg.AckProgress {
 		item.stop = r.startAckProgress(ctx, msg)
 	}
-	if r.jobs != nil {
+	if jobs != nil {
 		select {
-		case r.jobs <- item:
+		case jobs <- item:
 			return nil
 		case <-ctx.Done():
 			item.stop()
