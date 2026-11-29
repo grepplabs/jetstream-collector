@@ -196,7 +196,13 @@ func (r *jetstreamReceiver) Start(ctx context.Context, host component.Host) erro
 		r.ackProgress = 0
 	}
 
-	runCtx, cancel := context.WithCancel(ctx)
+	// The workers and the consume callback outlive Start: run them on a
+	// context of their own, cancelled by Shutdown, not on the Start context.
+	// The component contract does not promise that the Start context lives
+	// on; a host that cancels it once Start returns (an apply timeout in a
+	// dynamic runtime) would otherwise stop every worker, and messages would
+	// be fetched and never acknowledged.
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	r.cancel = cancel
 	r.js = js
 
