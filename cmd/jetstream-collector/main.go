@@ -19,6 +19,7 @@ import (
 	"github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor"
 	"github.com/grepplabs/jetstream-collector/processor/partitionbyattrsprocessor"
 	"github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/kafkaexporter"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/loadbalancingexporter"
@@ -92,7 +93,8 @@ func main() {
 					component.MustNewType("kafka"):         kafkaexporter.NewFactory(),
 				},
 				Connectors: map[component.Type]connector.Factory{
-					component.MustNewType("routing"): routingconnector.NewFactory(),
+					component.MustNewType("failover"): failoverconnector.NewFactory(),
+					component.MustNewType("routing"):  routingconnector.NewFactory(),
 				},
 				Extensions: map[component.Type]extension.Factory{
 					component.MustNewType("httpstatusremap"):         httpstatusremapextension.NewFactory(),
