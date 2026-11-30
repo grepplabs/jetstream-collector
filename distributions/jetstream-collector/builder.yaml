@@ -34,6 +34,7 @@ processors:
   - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.165.0
 
 connectors:
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector v0.165.0
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector v0.165.0
 
 exporters:

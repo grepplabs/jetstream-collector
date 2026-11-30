@@ -39,6 +39,7 @@ require (
 	github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor v0.0.0
 	github.com/grepplabs/jetstream-collector/processor/partitionbyattrsprocessor v0.0.0
 	github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver v0.0.0
+	github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector v0.165.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector v0.165.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/exporter/kafkaexporter v0.165.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/exporter/loadbalancingexporter v0.165.0
