@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-ENDPOINT=localhost:30418
-#ENDPOINT=localhost:4318
+#ENDPOINT=localhost:30418
+ENDPOINT=localhost:4318
 
 # link
 #    - name: link-project-c34ece9f-4e2c-41d5-8088-856efd665e23

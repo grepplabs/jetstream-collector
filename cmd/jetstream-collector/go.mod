@@ -6,6 +6,7 @@ replace (
 	github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider => ../../confmap/provider/openbaoprovider
 	github.com/grepplabs/jetstream-collector/exporter/jetstreamexporter => ../../exporter/jetstreamexporter
 	github.com/grepplabs/jetstream-collector/exporter/s3exporter => ../../exporter/s3exporter
+	github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension => ../../extension/httpstatusremapextension
 	github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension => ../../extension/s3eventresolverextension
 	github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension => ../../extension/s3jetstreameventextension
 	github.com/grepplabs/jetstream-collector/pkg/jetstream => ../../pkg/jetstream
@@ -29,6 +30,7 @@ require (
 	github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider v0.0.0
 	github.com/grepplabs/jetstream-collector/exporter/jetstreamexporter v0.0.0
 	github.com/grepplabs/jetstream-collector/exporter/s3exporter v0.0.0
+	github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension v0.0.0
 	github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension v0.0.0
 	github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension v0.0.0
 	github.com/grepplabs/jetstream-collector/processor/celpartitionprocessor v0.0.0
