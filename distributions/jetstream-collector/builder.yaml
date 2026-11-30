@@ -66,6 +66,8 @@ providers:
   - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.71.0
 
 extensions:
+  - gomod: github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension v0.0.0
+    path: ../../extension/httpstatusremapextension
   - gomod: github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension v0.0.0
     path: ../../extension/s3jetstreameventextension
   - gomod: github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension v0.0.0

@@ -12,6 +12,7 @@ use (
 	../../exporter/s3exporter
 	../../extension/s3jetstreameventextension
 	../../extension/s3eventresolverextension
+	../../extension/httpstatusremapextension
 	../../processor/partitionbyattrsprocessor
 	../../processor/celpartitionprocessor
 	../../processor/clientmetadataselector
