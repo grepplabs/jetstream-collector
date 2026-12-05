@@ -21,8 +21,9 @@ import (
 	"github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector"
-	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/kafkaexporter"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/loadbalancingexporter"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/splunkhecexporter"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/syslogexporter"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/extension/basicauthextension"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/extension/bearertokenauthextension"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckextension"
@@ -33,7 +34,8 @@ import (
 	"github.com/open-telemetry/opentelemetry-collector-contrib/processor/attributesprocessor"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/processor/filterprocessor"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/processor/transformprocessor"
-	"github.com/open-telemetry/opentelemetry-collector-contrib/receiver/kafkareceiver"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/receiver/splunkhecreceiver"
+	"github.com/open-telemetry/opentelemetry-collector-contrib/receiver/syslogreceiver"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/confmap/provider/envprovider"
@@ -64,11 +66,12 @@ func main() {
 		Factories: func() (otelcol.Factories, error) {
 			return otelcol.Factories{
 				Receivers: map[component.Type]receiver.Factory{
-					component.MustNewType("jetstream"): jetstreamreceiver.NewFactory(), // owned
-					component.MustNewType("otlp"):      otlpreceiver.NewFactory(),
-					component.MustNewType("nop"):       nopreceiver.NewFactory(),
-					component.MustNewType("loadgen"):   loadgenreceiver.NewFactory(),
-					component.MustNewType("kafka"):     kafkareceiver.NewFactory(),
+					component.MustNewType("jetstream"):  jetstreamreceiver.NewFactory(), // owned
+					component.MustNewType("otlp"):       otlpreceiver.NewFactory(),
+					component.MustNewType("nop"):        nopreceiver.NewFactory(),
+					component.MustNewType("loadgen"):    loadgenreceiver.NewFactory(),
+					component.MustNewType("splunk_hec"): splunkhecreceiver.NewFactory(),
+					component.MustNewType("syslog"):     syslogreceiver.NewFactory(),
 				},
 				Processors: map[component.Type]processor.Factory{
 					component.MustNewType("attributes"):             attributesprocessor.NewFactory(),
@@ -90,14 +93,15 @@ func main() {
 					component.MustNewType("otlp"):          otlpexporter.NewFactory(),
 					component.MustNewType("otlphttp"):      otlphttpexporter.NewFactory(),
 					component.MustNewType("nop"):           nopexporter.NewFactory(),
-					component.MustNewType("kafka"):         kafkaexporter.NewFactory(),
+					component.MustNewType("splunk_hec"):    splunkhecexporter.NewFactory(),
+					component.MustNewType("syslog"):        syslogexporter.NewFactory(),
 				},
 				Connectors: map[component.Type]connector.Factory{
 					component.MustNewType("failover"): failoverconnector.NewFactory(),
 					component.MustNewType("routing"):  routingconnector.NewFactory(),
 				},
 				Extensions: map[component.Type]extension.Factory{
-					component.MustNewType("httpstatusremap"):         httpstatusremapextension.NewFactory(),
+					component.MustNewType("httpstatusremap"):        httpstatusremapextension.NewFactory(),
 					component.MustNewType("jetstreams3event"):       s3jetstreameventextension.NewFactory(),
 					component.MustNewType("s3eventresolver"):        s3eventresolverextension.NewFactory(),
 					component.MustNewType("badger"):                 badgerextension.NewFactory(),
