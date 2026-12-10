@@ -75,7 +75,10 @@ push-prerelease-branch: ## push the current prerelease branch after review
 .PHONY: push-tags
 push-tags: multimod-verify versionscheck ## create and push tags for MODSET (default: collector)
 	@set -e; \
-	tags=`$(MULTIMOD) tag -m $(MODSET) -c $(COMMIT) --print-tags 2>&1 | grep 'v[0-9]'`; \
+	tags=`git tag --list '*/$(RELEASE_VERSION)'`; \
+	if [ -z "$$tags" ]; then \
+		tags=`$(MULTIMOD) tag -m $(MODSET) -c $(COMMIT) --print-tags 2>&1 | awk 'NF == 1 && /\/v[0-9]/'`; \
+	fi; \
 	if [ -n "$$tags" ]; then \
 		git push $(REMOTE) $$tags; \
 	fi
