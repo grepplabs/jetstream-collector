@@ -3,9 +3,9 @@ module github.com/grepplabs/jetstream-collector/extension/s3eventresolverextensi
 go 1.27.4
 
 require (
-	github.com/grepplabs/jetstream-collector/pkg/payloadresolver v0.0.0
-	github.com/grepplabs/jetstream-collector/pkg/s3 v0.0.0
-	github.com/grepplabs/jetstream-collector/pkg/s3event v0.0.0
+	github.com/grepplabs/jetstream-collector/pkg/payloadresolver v0.7.8
+	github.com/grepplabs/jetstream-collector/pkg/s3 v0.7.8
+	github.com/grepplabs/jetstream-collector/pkg/s3event v0.7.8
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/component v1.72.0

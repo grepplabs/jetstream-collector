@@ -3,8 +3,8 @@ module github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextens
 go 1.27.4
 
 require (
-	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.0.0
-	github.com/grepplabs/jetstream-collector/pkg/s3event v0.0.0
+	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.7.8
+	github.com/grepplabs/jetstream-collector/pkg/s3event v0.7.8
 	github.com/nats-io/nats.go v1.56.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/component v1.72.0
