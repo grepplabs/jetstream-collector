@@ -7,8 +7,8 @@ replace github.com/grepplabs/jetstream-collector/pkg/template => ../../pkg/templ
 replace github.com/grepplabs/jetstream-collector/pkg/jetstream => ../../pkg/jetstream
 
 require (
-	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.0.0
-	github.com/grepplabs/jetstream-collector/pkg/template v0.0.0
+	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.7.10
+	github.com/grepplabs/jetstream-collector/pkg/template v0.7.10
 	github.com/nats-io/nats.go v1.56.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/client v1.72.0
