@@ -77,7 +77,8 @@ push-tags: multimod-verify versionscheck ## create and push tags for MODSET (def
 	@set -e; \
 	tags=`git tag --list '*/$(RELEASE_VERSION)'`; \
 	if [ -z "$$tags" ]; then \
-		tags=`$(MULTIMOD) tag -m $(MODSET) -c $(COMMIT) --print-tags 2>&1 | awk 'NF == 1 && /\/v[0-9]/'`; \
+		$(MULTIMOD) tag -m $(MODSET) -c $(COMMIT); \
+		tags=`git tag --list '*/$(RELEASE_VERSION)'`; \
 	fi; \
 	if [ -n "$$tags" ]; then \
 		git push $(REMOTE) $$tags; \
