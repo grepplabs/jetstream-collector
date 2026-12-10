@@ -1,0 +1,31 @@
+# Go MultiMod release configuration.
+# Advance this version on the release branch before creating the module tags.
+module-sets:
+  collector:
+    version: v0.7.8
+    modules:
+      - github.com/grepplabs/jetstream-collector/cmd/jetstream-collector
+      - github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider
+      - github.com/grepplabs/jetstream-collector/exporter/jetstreamexporter
+      - github.com/grepplabs/jetstream-collector/exporter/s3exporter
+      - github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension
+      - github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension
+      - github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension
+      - github.com/grepplabs/jetstream-collector/pkg/jetstream
+      - github.com/grepplabs/jetstream-collector/pkg/payloadresolver
+      - github.com/grepplabs/jetstream-collector/pkg/s3
+      - github.com/grepplabs/jetstream-collector/pkg/s3event
+      - github.com/grepplabs/jetstream-collector/pkg/template
+      - github.com/grepplabs/jetstream-collector/processor/celpartitionprocessor
+      - github.com/grepplabs/jetstream-collector/processor/clientmetadataprocessor
+      - github.com/grepplabs/jetstream-collector/processor/clientmetadataselector
+      - github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor
+      - github.com/grepplabs/jetstream-collector/processor/partitionbyattrsprocessor
+      - github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver
+
+# These modules are intentionally not part of the coordinated collector release.
+excluded-modules:
+  - github.com/grepplabs/jetstream-collector/cmd/proxy-meter
+  - github.com/grepplabs/jetstream-collector/internal/tools
+  - github.com/grepplabs/jetstream-collector/internal/versionscheck
+  - github.com/grepplabs/jetstream-collector/cmd/jetstream-collector-ocb

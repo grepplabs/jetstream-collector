@@ -20,6 +20,13 @@ FOR_GROUP_TARGET=for-$(GROUP)-target
 
 GOMODULES := $(ALL_MODULES)
 
+MODSET ?= collector
+COMMIT ?= HEAD
+REMOTE ?= git@github.com:grepplabs/jetstream-collector.git
+RELEASE_VERSION ?= $(shell awk '/^  collector:/{set=1;next} set && /^  [^ ]/{exit} set && /version:/{print $$2;exit}' versions.yaml)
+VERSIONSCHECK_GITHUB_REPO ?= grepplabs/jetstream-collector
+VERSIONSCHECK_ARGS ?=
+
 ##@ General
 
 .PHONY: help
@@ -50,6 +57,73 @@ gotidy:
 
 .PHONY: test
 test: gotest
+
+##@ Release
+
+.PHONY: multimod-verify
+multimod-verify: $(MULTIMOD) ## validate module release sets and versions
+	$(MULTIMOD) verify
+
+.PHONY: multimod-prerelease
+multimod-prerelease: multimod-verify versionscheck ## prepare a prerelease branch from versions.yaml
+	$(MULTIMOD) prerelease -v ./versions.yaml -m $(MODSET)
+
+.PHONY: push-prerelease-branch
+push-prerelease-branch: ## push the current prerelease branch after review
+	git push -u $(REMOTE) HEAD
+
+.PHONY: push-tags
+push-tags: multimod-verify versionscheck ## create and push tags for MODSET (default: collector)
+	@set -e; \
+	tags=`$(MULTIMOD) tag -m $(MODSET) -c $(COMMIT) --print-tags 2>&1 | grep 'v[0-9]'`; \
+	if [ -n "$$tags" ]; then \
+		git push $(REMOTE) $$tags; \
+	fi
+
+.PHONY: push-release-tag
+push-release-tag: multimod-verify ## create and push the product release tag after module tags
+	git tag -a $(RELEASE_VERSION) -m "Release $(RELEASE_VERSION)" $(COMMIT)
+	git push $(REMOTE) $(RELEASE_VERSION)
+
+.PHONY: push-release
+push-release: ## push module tags and then the product tag for COMMIT
+	$(MAKE) push-tags MODSET=$(MODSET) COMMIT=$(COMMIT) REMOTE=$(REMOTE)
+	$(MAKE) push-release-tag MODSET=$(MODSET) RELEASE_VERSION=$(RELEASE_VERSION) COMMIT=$(COMMIT) REMOTE=$(REMOTE)
+
+.PHONY: release
+release: ## prepare, commit, branch, and publish a release (VERSION=vX.Y.Z)
+	@if [ -z "$(VERSION)" ]; then \
+		echo "usage: make release VERSION=vX.Y.Z"; exit 1; \
+	fi
+	@set -e; \
+	if [ -n "$$(git status --porcelain)" ]; then \
+		echo "working tree must be clean before release"; exit 1; \
+	fi; \
+	if [ -z "$$(git branch --show-current)" ]; then \
+		echo "release must start from a branch"; exit 1; \
+	fi; \
+	read -r -p "Prepare release $(VERSION)? [y/N] " confirm; \
+	case "$$confirm" in y|Y|yes|YES) ;; *) echo "Aborted."; exit 1 ;; esac; \
+	if [ "$(VERSION)" != "$(RELEASE_VERSION)" ]; then \
+		sed -i 's/^    version: .*/    version: $(VERSION)/' versions.yaml; \
+	fi; \
+	if ! $(MAKE) multimod-verify || ! $(MAKE) versionscheck; then \
+		git restore -- versions.yaml; exit 1; \
+	fi; \
+	if [ "$(VERSION)" != "$(RELEASE_VERSION)" ]; then \
+		git add versions.yaml; \
+		git commit -m "prepare release $(VERSION)"; \
+	fi; \
+	$(MAKE) multimod-prerelease; \
+	git switch prerelease_$(MODSET)_$(VERSION); \
+	$(MAKE) push-prerelease-branch REMOTE=$(REMOTE); \
+	read -r -p "Publish release $(VERSION) tags? [y/N] " confirm; \
+	case "$$confirm" in y|Y|yes|YES) ;; *) echo "Prepared branch pushed; release tags not published."; exit 1 ;; esac; \
+	$(MAKE) push-release MODSET=$(MODSET) RELEASE_VERSION=$(VERSION) COMMIT=HEAD REMOTE=$(REMOTE)
+
+.PHONY: versionscheck
+versionscheck: ## require versions.yaml version to exceed every existing repository tag
+	$(GOCMD) run -C internal/versionscheck . -versions $(ROOT_DIR)/versions.yaml -github-repo $(VERSIONSCHECK_GITHUB_REPO) -module-key $(MODSET) $(VERSIONSCHECK_ARGS)
 
 ##@ Run NATS compose
 
