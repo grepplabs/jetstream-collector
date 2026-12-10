@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zapr v1.3.0
-	github.com/grepplabs/jetstream-collector/pkg/template v0.0.0
+	github.com/grepplabs/jetstream-collector/pkg/template v0.7.11
 	github.com/jellydator/ttlcache/v3 v3.4.1
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/client v1.72.0

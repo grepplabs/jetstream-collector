@@ -5,7 +5,7 @@ go 1.27.4
 replace github.com/grepplabs/jetstream-collector/pkg/template => ../../pkg/template
 
 require (
-	github.com/grepplabs/jetstream-collector/pkg/template v0.0.0
+	github.com/grepplabs/jetstream-collector/pkg/template v0.7.11
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/collector/client v1.72.0
 	go.opentelemetry.io/collector/component v1.72.0
