@@ -2,7 +2,7 @@
 # Advance this version on the release branch before creating the module tags.
 module-sets:
   collector:
-    version: v0.7.11
+    version: v0.7.12
     modules:
       - github.com/grepplabs/jetstream-collector/cmd/jetstream-collector
       - github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider
