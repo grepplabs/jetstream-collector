@@ -27,18 +27,18 @@ require (
 	github.com/dynatrace/dynatrace-bindplane-otel-contrib/extension/pebbleextension v1.3.0
 	github.com/elastic/opentelemetry-collector-components/extension/awscredentialsproviderextension v0.81.0
 	github.com/elastic/opentelemetry-collector-components/receiver/loadgenreceiver v0.81.0
-	github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider v0.0.0
-	github.com/grepplabs/jetstream-collector/exporter/jetstreamexporter v0.0.0
-	github.com/grepplabs/jetstream-collector/exporter/s3exporter v0.0.0
-	github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension v0.0.0
-	github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension v0.0.0
-	github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension v0.0.0
-	github.com/grepplabs/jetstream-collector/processor/celpartitionprocessor v0.0.0
-	github.com/grepplabs/jetstream-collector/processor/clientmetadataprocessor v0.0.0
-	github.com/grepplabs/jetstream-collector/processor/clientmetadataselector v0.0.0
-	github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor v0.0.0
-	github.com/grepplabs/jetstream-collector/processor/partitionbyattrsprocessor v0.0.0
-	github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver v0.0.0
+	github.com/grepplabs/jetstream-collector/confmap/provider/openbaoprovider v0.7.12
+	github.com/grepplabs/jetstream-collector/exporter/jetstreamexporter v0.7.12
+	github.com/grepplabs/jetstream-collector/exporter/s3exporter v0.7.12
+	github.com/grepplabs/jetstream-collector/extension/httpstatusremapextension v0.7.12
+	github.com/grepplabs/jetstream-collector/extension/s3eventresolverextension v0.7.12
+	github.com/grepplabs/jetstream-collector/extension/s3jetstreameventextension v0.7.12
+	github.com/grepplabs/jetstream-collector/processor/celpartitionprocessor v0.7.12
+	github.com/grepplabs/jetstream-collector/processor/clientmetadataprocessor v0.7.12
+	github.com/grepplabs/jetstream-collector/processor/clientmetadataselector v0.7.12
+	github.com/grepplabs/jetstream-collector/processor/kubemappingprocessor v0.7.12
+	github.com/grepplabs/jetstream-collector/processor/partitionbyattrsprocessor v0.7.12
+	github.com/grepplabs/jetstream-collector/receiver/jetstreamreceiver v0.7.12
 	github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector v0.166.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector v0.166.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/exporter/loadbalancingexporter v0.166.0
@@ -168,11 +168,11 @@ require (
 	github.com/google/pprof v0.0.0-20260604005048-7023385849c0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
-	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.0.0 // indirect
-	github.com/grepplabs/jetstream-collector/pkg/payloadresolver v0.0.0 // indirect
-	github.com/grepplabs/jetstream-collector/pkg/s3 v0.0.0 // indirect
-	github.com/grepplabs/jetstream-collector/pkg/s3event v0.0.0 // indirect
-	github.com/grepplabs/jetstream-collector/pkg/template v0.0.0 // indirect
+	github.com/grepplabs/jetstream-collector/pkg/jetstream v0.7.12 // indirect
+	github.com/grepplabs/jetstream-collector/pkg/payloadresolver v0.7.12 // indirect
+	github.com/grepplabs/jetstream-collector/pkg/s3 v0.7.12 // indirect
+	github.com/grepplabs/jetstream-collector/pkg/s3event v0.7.12 // indirect
+	github.com/grepplabs/jetstream-collector/pkg/template v0.7.12 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.31.0 // indirect
 	github.com/hashicorp/errwrap v1.1.0 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
